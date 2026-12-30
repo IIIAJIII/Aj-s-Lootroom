@@ -252,3 +252,6 @@ button.pocket{cursor:pointer}.pocket .tface{position:absolute;inset:3px;transiti
 /* books scale with the case itself, so each shelf keeps its books and its ornament on one plank, whatever the screen or menu width */
 @media(min-width:761px){#nook .room{grid-template-columns:minmax(180px,1fr) minmax(0,800px) minmax(180px,1fr)}#nook #bcase{container-type:inline-size;width:100%}#nook .shelf{--sh:clamp(110px,22.500cqi,212px)}#nook .row{gap:0 2.400cqi;padding-inline:1.500cqi}#nook .row svg.prop{width:min(86px,10cqi)}}
 @media(min-width:761px) and (max-width:1000px){#nook .room{grid-template-columns:minmax(0,1fr) 170px}}
+
+/* video games: just bought, yellow tickets that stand apart from the dark lists */
+#vnew ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}#vnew li{margin:0;display:grid;grid-template-columns:112px 1fr;background:#fcee0a;color:#0a0b10;clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%)}#vnew i{aspect-ratio:2/3}#vnew li>div{padding:13px 16px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}#vnew b{font-size:22px;line-height:1.02;font-weight:700;overflow-wrap:anywhere}#vnew time{font-size:18px;font-weight:600}#vnew strong{margin-top:auto;font-size:19px;line-height:1.1}
