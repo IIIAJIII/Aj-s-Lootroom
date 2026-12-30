@@ -26,6 +26,7 @@ open(O+'sw.js','w').write(open(H+'src/sw.js').read().replace('__BUILD__',time.st
 open(O+'config.js','w').write('window.LOOTROOM='+json.dumps({k:C[k] for k in('firebase','owner','emulator') if k in C})+';\n')
 json.dump({'name':'AJ’s Lootroom','short_name':'Lootroom','description':D,'start_url':'./','scope':'./','display':'standalone','background_color':'#ff6a4d','theme_color':'#ff6a4d','icons':[{'src':'icons/icon-192.png','sizes':'192x192','type':'image/png'},{'src':'icons/icon-512.png','sizes':'512x512','type':'image/png'},{'src':'icons/maskable-512.png','sizes':'512x512','type':'image/png','purpose':'maskable'}]},open(O+'app.webmanifest','w'),ensure_ascii=False,indent=1)
 os.makedirs(O+'data/live',exist_ok=True)
+if os.path.exists(H+'start.json'):shutil.copy(H+'start.json',O+'data/')
 for p in json.load(open(O+'data/prices.json')):json.dump(p,open(O+f"data/live/{p['set']}.json",'w'))
 for k in('singles','trade'):
     if not os.path.exists(O+f'data/live/{k}.json'):json.dump({'p':{}},open(O+f'data/live/{k}.json','w'))

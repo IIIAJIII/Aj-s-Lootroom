@@ -9,7 +9,7 @@ const sync=()=>{document.body.classList.toggle('getapp',location.hash==='#app')}
 $('oin').hidden=!window.Cloud?.on;
 $('oin').addEventListener('click',async()=>{const me=window.Cloud.mine(await window.Cloud.user());$('oform').hidden=me;$('ohome').hidden=!me;$('omsg').textContent='';$('odlg').showModal()});
 $('ox').addEventListener('click',()=>$('odlg').close());
-$('oform').addEventListener('submit',async e=>{e.preventDefault();$('omsg').textContent='Signing in…';try{await window.Cloud.login($('omail').value.trim(),$('opass').value);location.reload()}catch{$('opass').value='';$('omsg').textContent='That didn’t work. Check your email and password.'}});
+$('oform').addEventListener('submit',async e=>{e.preventDefault();$('omsg').textContent='Signing in…';try{await window.Cloud.login($('omail').value.trim(),$('opass').value);$('omsg').textContent='Signed in. Fetching your cards…';try{await window.Cloud.move()}catch{$('omsg').textContent='You’re signed in, but moving your cards failed. Reload the page and sign out and in to try again.';return}location.reload()}catch{$('opass').value='';$('omsg').textContent='That didn’t work. Check your email and password.'}});
 $('oout').addEventListener('click',async()=>{await window.Cloud.logout();location.reload()});
 $('ofile').addEventListener('change',async()=>{const f=$('ofile').files[0];if(!f)return;$('omsg').textContent='Restoring…';try{const r=await window.Cloud.restore(JSON.parse(await f.text()));$('omsg').textContent=`${r.n} lists restored, ${r.skip} were already there and stay as they are.`}catch{$('omsg').textContent='Restoring failed. Choose the backup file and try again.'}});
 if('serviceWorker'in navigator&&!window.LOOTROOM?.emulator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -20,5 +20,7 @@ const assets={async upload(b){const d=await new Promise((r,x)=>{const f=new File
 if(on)window.claude={use:async w=>w==='db'?api:w==='user'?{isOwner:async()=>mine(await ready)}:w==='assets'?assets:null};
 window.Cloud={on,photo,user:()=>ready,mine,
  login:async(e,p)=>{const u=(await signInWithEmailAndPassword(auth,e,p)).user;if(!mine(u)){await signOut(auth);throw Error('not the owner')}},logout:()=>signOut(auth),
+ // brings my lists over from the Claude site on my first login; the marker stops deleted cards from coming back later
+ move:async()=>{const m=doc(db,'owned','_moved');if((await getDoc(m)).exists())return null;const r=await fetch('data/start.json',{cache:'no-store'});if(!r.ok)return null;const o=await window.Cloud.restore(await r.json());await setDoc(m,{at:Date.now()});return o},
  // one-time move from the Claude site. Never touches a document that already exists.
  restore:async docs=>{let n=0,skip=0,b=writeBatch(db),k=0;for(const[p,v]of Object.entries(docs)){if(!/^(owned|singles|trade|plays|photos)\/[^/]+$/.test(p))continue;if((await getDoc(doc(db,p))).exists()){skip++;continue}b.set(doc(db,p),v);n++;if(++k===20){await b.commit();b=writeBatch(db);k=0}}if(k)await b.commit();return{n,skip}}};
