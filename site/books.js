@@ -69,8 +69,6 @@ const BOOKS=[
  d:'A veteran art director walks you through concept art for games and film, from the first sketch to a portfolio that gets you hired.'},
 {id:'dont-make-me-think',s:'make',n:'Don’t Make Me Think, Revisited',sub:'A Common Sense Approach to Web Usability',by:'Steve Krug',lang:'English',date:'2014, third edition (first in 2000)',pub:'New Riders',pg:216,st:4.24,sc:31226,h:.86,img:'img/b-krug.webp',
  d:'The classic on usability: people don’t read, they scan. Short, funny and useful for anyone who builds a website, an app or a game menu.'},
-{id:'redstone-handboek',s:'make',n:'Minecraft: Redstone Handboek',by:'Nick Farwell',lang:'Dutch',date:'June 2014 (first in 2013)',pub:'Junior Press',pg:79,st:4.38,sc:5974,h:0.88,img:'img/b-redstone.webp',
- d:'The official guide to redstone, the electricity of Minecraft. From a simple switch to traps and machines, step by step.'},
 {id:'de-economie-van-je-leven',s:'money',n:'De economie van je leven',sub:'Hoe geld werkt en wat jij ermee kunt bereiken',by:'Chris Sugira',lang:'Dutch',date:'September 2025',pub:'Borgerhoff & Lamberigts',pg:295,st:3.89,sc:32,h:.9,img:'img/b-economie.webp',
  d:'The big money choices in life, explained clearly: your wage, taxes, budgeting and investing.'},
 {id:'the-art-of-spending-money',s:'money',n:'The Art of Spending Money',sub:'Simpele keuzes voor een rijker leven',by:'Morgan Housel',lang:'Dutch',date:'October 2025',pub:'Kosmos Uitgevers, translated by Paul Janse',pg:272,st:4.10,sc:30496,h:.86,img:'img/b-spending.webp',
