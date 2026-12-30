@@ -23,6 +23,9 @@ W='can’t be reached right now.'
 sub('app.js',[('Sign in to Claude to see which cards I already have. You can browse the cards and prices without it.','The list of cards I own '+W+' You can still browse the cards and prices.')])
 sub('scores.js',[('Sign in to Claude to see the scores.','The scores '+W)]);sub('singles.js',[('Sign in to Claude to see my singles.','My singles '+W)])
 sub('trade.js',[('Sign in to Claude to see my trade cards.','My trade cards '+W),('url("/_blob/${c.ph}")','url("${window.Cloud?.photo(c.ph)||\'\'}")'),('window.Trade={paint,connect,enter};','window.Trade={paint,connect,enter};addEventListener("lootphoto",()=>{drawn="";ps="";paint();panel()});')])
+import hashlib
+# the cover sheet grows with my Steam library: its address changes with its content, so nobody sees an old sheet next to a new list
+sub('steam.js',[('img/vg-covers.webp','img/vg-covers.webp?v='+hashlib.md5(open(O+'img/vg-covers.webp','rb').read()).hexdigest()[:10])])
 for f in('shell.js','app.css'):shutil.copy(H+'src/'+f,O)
 open(O+'sw.js','w').write(open(H+'src/sw.js').read().replace('__BUILD__',B))
 open(O+'config.js','w').write('window.LOOTROOM='+json.dumps({k:C[k] for k in('firebase','owner','emulator') if k in C})+';\n')
