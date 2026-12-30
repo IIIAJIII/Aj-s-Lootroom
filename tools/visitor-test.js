@@ -1,0 +1,21 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');
+const http=require('http'),fs=require('fs'),path=require('path');const R='/home/user/site';
+const MT={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',svg:'image/svg+xml'};
+const srv=http.createServer((q,s)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':MT[f.split('.').pop()]||'text/plain'});s.end(b)})}).listen(8149);
+const mock=(own)=>{const st={},L={};const mk=p=>({get:async()=>snap(p),set:async d=>{st[p]=JSON.parse(JSON.stringify(d));fire(p)},update:async d=>{if(!st[p])throw{code:'invalid_argument'};window.__w=(window.__w||0)+1;for(const k in d)st[p][k]={...(st[p][k]||{}),...d[k]};fire(p)},onSnapshot(f){(L[p]=L[p]||[]).push(f);setTimeout(()=>f(snap(p)),50);return()=>{}}});const snap=p=>({exists:!!st[p],data:()=>st[p],metadata:{fromCache:false}}),fire=p=>(L[p]||[]).forEach(f=>f(snap(p)));Object.assign(st,JSON.parse(own[1]));own=own[0];const CL={};const cs=c=>({docs:Object.keys(st).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.split('/')[1],data:()=>st[k]})),metadata:{fromCache:false}});const mk2=p=>{const m=mk(p),c=p.split('/')[0],f=()=>(CL[c]||[]).forEach(g=>g(cs(c)));return{...m,set:async d=>{await m.set(d);f()},delete:async()=>{delete st[p];f()}}};window.__st=st;window.claude={use:async n=>n==='db'?{doc:mk2,collection:c=>({onSnapshot(f){(CL[c]=CL[c]||[]).push(f);setTimeout(()=>f(cs(c)),60)}})}:n==='assets'?(own?{upload:async b=>({id:'abc',size:b.size}),delete:async()=>{}}:null):{isOwner:async()=>own}}};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost'}:undefined});
+const mkp=async(w,h,own)=>{const c=await b.newContext({viewport:{width:w,height:h},ignoreHTTPSErrors:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU|GL Driver/.test(m.text())&&console.log(m.type(),m.text().slice(0,200)));await p.addInitScript(mock,[own,fs.readFileSync('/tmp/st.json','utf8')]);return p};
+const ow=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+
+
+const U='http://localhost:8149/';
+
+
+
+
+
+const go=async(own,n,w,out)=>{const p=await mkp(w,850,own);if(out)await p.addInitScript(()=>{window.claude={use:async()=>null}});for(const v of ['home','card-games','destined-rivals','houndoom','singles','trade','scores']){await p.goto(U+'#'+v);await p.waitForTimeout(1100);await p.screenshot({path:'/tmp/z-'+n+'-'+v+'.png'});
+const r=await p.evaluate(()=>{const vis=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';const L=[...document.querySelectorAll('main button,main input,main select,main summary')].filter(vis);const tx=e=>(e.textContent.trim()||e.placeholder||e.id).slice(0,26);return{knoppen:[...new Set(L.filter(e=>!e.disabled&&e.tagName!=='SELECT').map(tx))].slice(0,22),chips:document.querySelectorAll('#secs .chip:not(:disabled)').length,msg:['smsg','gmsg','tmsg','scm'].map(i=>document.getElementById(i)).filter(vis).map(e=>e.textContent).join('|')}});console.log(n,v,JSON.stringify(r))}
+if(!out&&!own){const b=await p.evaluate(()=>JSON.stringify(__st));await p.goto(U+'#destined-rivals');await p.waitForTimeout(900);await p.evaluate(()=>{document.querySelectorAll('#secs .chip,#secs [data-u]').forEach((e,i)=>i<60&&e.click())});await p.goto(U+'#trade');await p.waitForTimeout(700);await p.click('#book button.pocket');await p.waitForTimeout(300);await p.screenshot({path:'/tmp/z-'+n+'-pull.png'});console.log('pull',await p.$eval('#tz',e=>e.innerText.replace(/\n+/g,' | ')));await p.evaluate(()=>document.querySelectorAll('#tz [data-q]').forEach(e=>e.click()));await p.waitForTimeout(700);{const a=await p.evaluate(()=>JSON.stringify(__st));console.log(n,'ongewijzigd',a===b)}}
+if(own)console.log('menu',await p.$$eval('.hotbar a',a=>a.map(x=>x.innerText.replace(/\s+/g,' ')).join(', ')))};
+await Promise.all([go(false,'bez',1280),go(false,'uit',1280,true),go(false,'bezm',390),go(true,'ik',1280)]);await b.close();srv.close()})();

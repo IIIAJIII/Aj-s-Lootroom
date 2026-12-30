@@ -1,0 +1,10 @@
+rules_version = '2';
+// Everyone can look, only the owner can change anything. OWNER_UID is filled in by the build.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /{kind}/{id} {
+      allow read: if kind in ['owned', 'singles', 'trade', 'plays', 'photos'];
+      allow write: if kind in ['owned', 'singles', 'trade', 'plays', 'photos'] && request.auth != null && request.auth.uid == 'OWNER_UID';
+    }
+  }
+}

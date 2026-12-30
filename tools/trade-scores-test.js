@@ -1,0 +1,39 @@
+const {chromium}=require('/opt/node-tools/node_modules/playwright');
+const http=require('http'),fs=require('fs'),path=require('path');const R='/home/user/site';
+const MT={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',svg:'image/svg+xml'};
+const srv=http.createServer((q,s)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]==='/'?'/index.html':q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);s.end();return}s.writeHead(200,{'content-type':MT[f.split('.').pop()]||'text/plain'});s.end(b)})}).listen(8145);
+const mock=(own)=>{const st={},L={};const mk=p=>({get:async()=>snap(p),set:async d=>{st[p]=JSON.parse(JSON.stringify(d));fire(p)},update:async d=>{if(!st[p])throw{code:'invalid_argument'};window.__w=(window.__w||0)+1;for(const k in d)st[p][k]={...(st[p][k]||{}),...d[k]};fire(p)},onSnapshot(f){(L[p]=L[p]||[]).push(f);setTimeout(()=>f(snap(p)),50);return()=>{}}});const snap=p=>({exists:!!st[p],data:()=>st[p],metadata:{fromCache:false}}),fire=p=>(L[p]||[]).forEach(f=>f(snap(p)));Object.assign(st,JSON.parse(own[1]));own=own[0];const CL={};const cs=c=>({docs:Object.keys(st).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.split('/')[1],data:()=>st[k]})),metadata:{fromCache:false}});const mk2=p=>{const m=mk(p),c=p.split('/')[0],f=()=>(CL[c]||[]).forEach(g=>g(cs(c)));return{...m,set:async d=>{await m.set(d);f()},delete:async()=>{delete st[p];f()}}};window.__st=st;window.claude={use:async n=>n==='db'?{doc:mk2,collection:c=>({onSnapshot(f){(CL[c]=CL[c]||[]).push(f);setTimeout(()=>f(cs(c)),60)}})}:n==='assets'?(own?{upload:async b=>({id:'abc',size:b.size}),delete:async()=>{}}:null):{isOwner:async()=>own}}};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'localhost'}:undefined});
+const mkp=async(w,h,own)=>{const c=await b.newContext({viewport:{width:w,height:h},ignoreHTTPSErrors:true});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,400)));p.on('console',m=>['error','warning'].includes(m.type())&&!/GPU|GL Driver/.test(m.text())&&console.log(m.type(),m.text().slice(0,200)));await p.addInitScript(mock,[own,fs.readFileSync('/tmp/st.json','utf8')]);return p};
+const ow=p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+
+
+const U='http://localhost:8145/';
+
+
+
+
+const J=async(p,f)=>p.screenshot({path:'/tmp/t-'+f+'.png'});
+const run=async(w,h,n)=>{const p=await mkp(w,h,true),o={push:(...a)=>console.log(n,...a)};p.setDefaultTimeout(6000);const T=w>700;
+await p.goto(U+'#trade');await p.waitForTimeout(900);await J(p,n+'-0');
+const add=async(g,q,i,t)=>{await p.click(`#tgames [data-g=${g}]`);await p.fill('#tq',q);await p.waitForSelector('#tres .chip',{timeout:15000});for(let k=0;k<t;k++)await p.click(`#tres .hit:nth-child(${i}) .chip`);await p.waitForTimeout(150)};
+await add('mtg','sol ring',1,3);await add('rb','jinx',1,3);await add('rb','ahri',2,2);await J(p,n+'-add');await add('pkm','charizard ex',1,2);await add('ygo','dark magician',1,1);await add('op','luffy',1,4);await add('cyb','lucyna',1,1);await add('lor','elsa',1,1);await add('swu','vader',1,1);await add('dgm','agumon',1,1);await add('fab','command',1,1);
+await p.click('#tadd summary');await p.fill('#hn','Rem <b>x</b>');await p.fill('#hg','Weiss Schwarz');await p.fill('#hp','12,50');await p.click('#tform button');await p.waitForTimeout(400);
+o.push(await p.textContent('#tsum'),Object.keys(await p.evaluate(()=>Object.fromEntries(Object.entries(__st).filter(x=>x[0].startsWith('trade/'))))).join(' '));
+o.push('rows '+await p.evaluate(()=>{const c=[...document.querySelectorAll('#book .pg .pocket')],y=k=>[...new Set(c.filter(e=>e.dataset.k===k).map(e=>e.offsetTop+e.parentNode.className))].length;return[...new Set(c.map(e=>e.dataset.k).filter(Boolean))].map(k=>k+':'+c.filter(e=>e.dataset.k===k).length+'/'+y(k)).join(' ')}));
+await p.selectOption('#tsort','name');await p.selectOption('#tsort','hi');await p.waitForTimeout(200);const E=await p.$('.bnd');await E.scrollIntoViewIfNeeded();await p.evaluate(()=>document.querySelector('.bnd').scrollIntoView({block:'start'}));await p.waitForTimeout(500);await J(p,n+'-book');
+await p.click('#tnext');await p.waitForTimeout(280);await J(p,n+'-flip');await p.waitForTimeout(900);await J(p,n+'-p2');o.push(await p.textContent('#tpage'));await p.keyboard.press('ArrowLeft');await p.waitForTimeout(1000);o.push(await p.textContent('#tpage'));
+await p.click('#book button.pocket');await p.waitForTimeout(500);await J(p,n+'-pull');const q0=await p.textContent('.tqty span');await p.click('[data-q="1"]');await p.waitForTimeout(200);o.push(q0+'>'+await p.textContent('.tqty span'));
+if(await p.$('#tph')){await p.setInputFiles('#tph','/home/user/site/img/dixit.webp').catch(e=>o.push('foto?'+e.message.slice(0,60)));await p.waitForTimeout(500);o.push('ph '+await p.evaluate(()=>Object.values(__st).filter(x=>x.ph).length))}
+await p.click('#tzc');o.push('ov '+await ow(p));
+await p.goto(U+'#card-games');await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelector('.tbk').scrollIntoView({block:'center'}));await p.waitForTimeout(700);await J(p,n+'-land');o.push('ov '+await ow(p));
+// scoreboard
+await p.goto(U+'#scores');await p.waitForTimeout(1500);await J(p,n+'-sc0');
+const log=async(g,pl,co)=>{await p.click('#logplay');await p.selectOption('#plg',g);for(const[x]of pl){if(await p.$(`#plw [data-n="${x}"]`))await p.click(`#plw [data-n="${x}"]`);else{await p.fill('#pln',x);await p.click('#plb')}}if(co)await p.click(`[data-o=${co}]`);else for(let i=0;i<pl.length;i++)if(pl[i][1])await p.click(`[data-i="${i}"][data-s="${pl[i][1]}"]`);if(g==='dixit')await J(p,n+'-form');await p.click('#plf [type=submit]');await p.waitForTimeout(250);if(await p.isVisible('#plog'))o.push('FOUT '+await p.textContent('#ple'))};
+await log('catan',[['AJ',1],['Jens',2],['Sarah',3],['Tom',99]]);await log('dixit',[['AJ',2],['Jens',1],['Sarah',0]]);await log('dixit',[['AJ',1],['Jens',1],['Sarah',99]]);await log('pandemic',[['AJ'],['Jens']],'lost');
+await p.waitForTimeout(400);await p.evaluate(()=>document.querySelector('#scores').scrollIntoView());await p.waitForTimeout(400);await J(p,n+'-sc');await p.evaluate(()=>document.querySelector('#sch').scrollIntoView());await p.waitForTimeout(300);await J(p,n+'-log');
+o.push((await p.$$eval('#sct tbody tr',e=>e.map(x=>x.innerText.replace(/\s+/g,' ')))).join(' / '),await p.textContent('#scc'),await p.textContent('#catan .lastw'));
+await p.click('#scl [data-e]');await p.click('#plx');await p.click('#scl li [data-x]');await p.waitForTimeout(200);o.push('na wissen '+await p.$$eval('#scl li',e=>e.length));await p.click('#undo');await p.waitForTimeout(200);o.push('terug '+await p.$$eval('#scl li',e=>e.length));o.push('ov '+await ow(p));
+};
+const visit=async()=>{const p=await mkp(1280,820,false);await p.addInitScript(()=>{setTimeout(()=>{},0)});await p.goto(U+'#trade');await p.waitForTimeout(1200);console.log('bezoeker add zichtbaar',await p.isVisible('#tadd'),'kaarten',await p.$$eval('#book button.pocket',e=>e.length));await p.click('#book button.pocket');await p.click('[data-w="1"]');await J(p,'v-pull');await p.click('#tzc');await p.fill('#dwho','Tom');await p.fill('#dof','Umbreon & 5 euro');console.log(await p.getAttribute('#dwa','href'));await p.evaluate(()=>document.querySelector('#deal').scrollIntoView({block:'center'}));await p.waitForTimeout(300);await J(p,'v-deal');await p.goto(U+'#scores');await p.waitForTimeout(800);console.log('log zichtbaar',await p.isVisible('#logplay'),await p.textContent('#scm'))};
+await Promise.allSettled([run(1280,820,'d'),run(390,820,'m'),visit()]).then(r=>r.forEach(x=>x.reason&&console.log('STUK',x.reason.stack.slice(0,500))));await b.close();srv.close()})();
