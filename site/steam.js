@@ -11,9 +11,9 @@ const total=PLAYED.reduce((n,g)=>n+g.h,0);
 $('vtot').textContent=STEAM_INFO.live?num(total):num(Math.floor(total/10)*10)+'+';$('vown').textContent=STEAM_INFO.owned;if(STEAM_INFO.live)$('vnote').innerHTML=`Straight from <a href="https://steamcommunity.com/profiles/76561198149289368/" target="_blank" rel="noopener">my Steam profile</a>, last updated on ${esc(STEAM_INFO.date)}.`;$('vdays').textContent=Math.floor(total/24);
 $('vtop').innerHTML=PLAYED.slice(0,TOP).map((g,i)=>`<li><i style="${spr(g)}"></i><div><span class="vr">${i+1}</span><b>${esc(g.n)}</b><strong>${num(g.h)} <small>hours</small></strong></div></li>`).join('');
 
-// ---- just bought: a game leaves this list by itself one month after it joined my library ----
-const until=g=>{const[y,m,d]=g.at.split('-').map(Number),e=new Date(y,m,d);if(e.getDate()!==d)e.setDate(0);return e},fresh=ALL.filter(g=>g.at&&new Date()<until(g)).sort((a,b)=>b.at.localeCompare(a.at)||a.n.localeCompare(b.n));
-$('vnew').hidden=!fresh.length;$('vnew').querySelector('ul').innerHTML=fresh.map(g=>`<li><i style="${spr(g)}"></i><div><b>${esc(g.n)}</b><time datetime="${g.at}">${new Date(g.at+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</time><strong>${g.h?hrs(g)+' so far':'Not played yet'}</strong></div></li>`).join('');
+// ---- just bought: always the newest games in my library, a new one pushes out the oldest ----
+const NEWEST=4,fresh=ALL.filter(g=>g.at).sort((a,b)=>b.at.localeCompare(a.at)||a.n.localeCompare(b.n)).slice(0,NEWEST);
+$('vnew').hidden=!fresh.length;$('vnew').querySelector('ul').innerHTML=fresh.map(g=>`<li><i style="${spr(g)}"></i><div><b>${esc(g.n)}</b><time datetime="${g.at}">${new Date(g.at+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',...(g.at.slice(0,4)!==String(new Date().getFullYear())&&{year:'numeric'})})}</time><strong>${g.h?hrs(g)+' so far':'Not played yet'}</strong></div></li>`).join('');
 
 // ---- all games ----
 let view='grid',band='all';
