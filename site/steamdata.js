@@ -283,4 +283,4 @@ const STEAM=[{"id":"594650","n":"Hunt: Showdown 1896","h":1824.4,"y":"2019"},
 {"id":"2909110","n":"Nuclear Nightmare","h":0.0,"y":"2024"},
 {"id":"3240220","n":"Grand Theft Auto V Enhanced","h":0.0,"y":"2025"},
 {"id":"3595230","n":"Call of Duty: Modern Warfare II","h":0.0,"y":"2022"}];
-const STEAM_INFO={"owned": 285, "date": "30 December 2026", "live": true};
+const STEAM_INFO={"owned": 285, "date": "31 December 2026", "live": true};
