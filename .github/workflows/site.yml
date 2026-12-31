@@ -27,6 +27,11 @@ jobs:
         continue-on-error: true
         env: {FORCE: '${{ inputs.prices }}'}
         run: if [ "$(date +%u)" = 1 ] || [ "$FORCE" = true ]; then python3 web/prices_live.py; fi
+      - name: Prices of my singles
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env: {FORCE: '${{ inputs.prices }}'}
+        run: if [ "$(date +%u)" = 1 ] || [ "$FORCE" = true ]; then python3 web/singles_live.py; fi
       - name: Save updates
         if: github.event_name != 'push'
         run: |
