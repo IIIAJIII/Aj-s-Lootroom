@@ -56,8 +56,8 @@ window.App={focusGame,ids:()=>shown.map(g=>g.id)};
 const SETS={
 'destined-rivals':{binder:{cols:4,name:'Red 12-pocket Vault X binder',look:'red'},name:'Destined Rivals',game:'Pokémon',w:'set',help:'Type numbers like 1-20, 45, 88r. Add an r for the reverse holo.',secs:[{k:'',h:'Master set'},{k:'promo',h:'Promos and special prints',out:1,p:'Not part of the master set. Black Star promos, prerelease stamps, store exclusives and alternate prints from Destined Rivals products.'}]},
 'cyberpunk':{binder:{cols:3,name:'Yellow 9-pocket binder',look:'yellow'},name:'Cyberpunk TCG',game:'Welcome to Night City',w:'set',help:'Type numbers like 1-20, 45, 5a. This works for the main set.',secs:[{k:'',h:'Main set'},{k:'heist',h:'The Heist starter deck',p:'The deck with V, Corporate Exile.'},{k:'power',h:'Embracing Power starter deck'},{k:'promo',h:'Promos and event cards',out:1,p:'Not part of the master set. Box toppers, pre-release cards, judge promos and tournament prizes.'}]},
-'houndoom':{name:'Houndoom',game:'Pokémon',w:'mon',bySet:1},
-'pikachu':{name:'Pikachu',game:'Pokémon',w:'mon',bySet:1}};
+'houndoom':{binder:{cols:3,name:'Orange 9-pocket Vault X binder',look:'orange'},name:'Houndoom',game:'Pokémon',w:'mon',bySet:1},
+'pikachu':{binder:{cols:3,name:'Yellow 9-pocket Vault X binder',look:'yellow'},name:'Pikachu',game:'Pokémon',w:'mon',bySet:1}};
 const D={};let cur=null,owner=false,db=null,dbState='wait',meta={};
 const money=(v,c)=>v==null?'no price':new Intl.NumberFormat('en-IE',{style:'currency',currency:c}).format(v);
 const price=(s,k)=>s.prices.p?.[k]??null;
