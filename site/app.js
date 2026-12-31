@@ -54,8 +54,8 @@ window.App={focusGame,ids:()=>shown.map(g=>g.id)};
 // slot = one collectable version of a card ("12n" normal, "12r" reverse holo). Ticks live in db: owned/<set> {have:{slot:1|0}}
 // secs: subheadings on the page, in order. out = shown below the set but not counted in it
 const SETS={
-'destined-rivals':{name:'Destined Rivals',game:'Pokémon',w:'set',help:'Type numbers like 1-20, 45, 88r. Add an r for the reverse holo.',secs:[{k:'',h:'Master set'},{k:'promo',h:'Promos and special prints',out:1,p:'Not part of the master set. Black Star promos, prerelease stamps, store exclusives and alternate prints from Destined Rivals products.'}]},
-'cyberpunk':{name:'Cyberpunk TCG',game:'Welcome to Night City',w:'set',help:'Type numbers like 1-20, 45, 5a. This works for the main set.',secs:[{k:'',h:'Main set'},{k:'heist',h:'The Heist starter deck',p:'The deck with V, Corporate Exile.'},{k:'power',h:'Embracing Power starter deck'},{k:'promo',h:'Promos and event cards',out:1,p:'Not part of the master set. Box toppers, pre-release cards, judge promos and tournament prizes.'}]},
+'destined-rivals':{binder:{cols:4,name:'Red 12-pocket Vault X binder',look:'red'},name:'Destined Rivals',game:'Pokémon',w:'set',help:'Type numbers like 1-20, 45, 88r. Add an r for the reverse holo.',secs:[{k:'',h:'Master set'},{k:'promo',h:'Promos and special prints',out:1,p:'Not part of the master set. Black Star promos, prerelease stamps, store exclusives and alternate prints from Destined Rivals products.'}]},
+'cyberpunk':{binder:{cols:3,name:'Yellow 9-pocket binder',look:'yellow'},name:'Cyberpunk TCG',game:'Welcome to Night City',w:'set',help:'Type numbers like 1-20, 45, 5a. This works for the main set.',secs:[{k:'',h:'Main set'},{k:'heist',h:'The Heist starter deck',p:'The deck with V, Corporate Exile.'},{k:'power',h:'Embracing Power starter deck'},{k:'promo',h:'Promos and event cards',out:1,p:'Not part of the master set. Box toppers, pre-release cards, judge promos and tournament prizes.'}]},
 'houndoom':{name:'Houndoom',game:'Pokémon',w:'mon',bySet:1},
 'pikachu':{name:'Pikachu',game:'Pokémon',w:'mon',bySet:1}};
 const D={};let cur=null,owner=false,db=null,dbState='wait',meta={};
@@ -95,16 +95,16 @@ const order=s=>{const k=$('ssort').value,ix=s.cards.map((_,i)=>i),B=s.cards.map(
  // one ranking across all sections when I look at my own most expensive cards
  s.flat=flat();$('secs').classList.toggle('flat',s.flat);if(s.flat){Object.values(s.grid)[0].lastElementChild.append(...ix.map(i=>s.el[i]));return}
  Object.entries(s.grid).forEach(([k,e])=>e.lastElementChild.append(...ix.filter(i=>(s.cards[i].sec||'')===k).map(i=>s.el[i])))};
-const paint=s=>{s.cards.forEach((c,i)=>{const e=s.el[i];if(!e)return;e.classList.toggle('no',dbState==='ok'&&!c.v.some(v=>has(s,v.k)));paintChips(s,e);paintDup(s,e)});stats(s);if($('zoom').open){paintChips(s,$('zchips'));paintDup(s,$('zchips'))}
+const paint=s=>{s.cards.forEach((c,i)=>{const e=s.el[i];if(!e)return;e.classList.toggle('no',dbState==='ok'&&!c.v.some(v=>has(s,v.k)));paintChips(s,e);paintDup(s,e)});stats(s);window.SetBinder?.paint(s);if($('zoom').open){paintChips(s,$('zchips'));paintDup(s,$('zchips'))}
  $('fast').hidden=!(s.help&&owner&&dbState==='ok');$('copymiss').hidden=dbState!=='ok';
  $('smsg').textContent=dbState==='wait'?'Fetching my collection…':dbState==='late'?'Saved ticks can’t be reached yet. Still trying.':dbState==='none'?'Sign in to Claude to see which cards I already have. You can browse the cards and prices without it.':'';
  const d=s.prices.asOf?new Date(s.prices.asOf+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
  $('sfoot').textContent=`Prices: ${s.prices.src||''}, updated ${d}. ${s.prices.note||''}`};
-const showSet=async id=>{const s=await load(id);cur=s;$('sname').textContent=s.name;$('secs').replaceChildren();$('jump').hidden=$('sextra').hidden=true;$('srarl').textContent=s.bySet?'Set':'Rarity';$('sq').placeholder=s.bySet?'Name, number or set':'Name or number';$('ssort').options[0].textContent=s.bySet?'Oldest first':'Number';$('fan').replaceChildren();$('fasthelp').textContent=s.help||'';
+const showSet=async id=>{const s=await load(id);cur=s;window.SetBinder?.close();$('sname').textContent=s.name;$('secs').replaceChildren();$('jump').hidden=$('sextra').hidden=true;$('srarl').textContent=s.bySet?'Set':'Rarity';$('sq').placeholder=s.bySet?'Name, number or set':'Name or number';$('ssort').options[0].textContent=s.bySet?'Oldest first':'Number';$('fan').replaceChildren();$('fasthelp').textContent=s.help||'';
  try{await s.ready}catch{delete D[id];$('smsg').textContent='The card list won’t load. Refresh the page.';return}if(cur!==s)return;
  $('ssub').textContent=s.prices.sub||'';const rs=[...new Set(s.cards.map(c=>c.r))];$('srar').innerHTML='<option value="">'+(s.bySet?'All sets</option><option value="*">All promos':'All rarities')+'</option>'+rs.map(r=>`<option>${esc(r)}</option>`).join('');$('srar').value=s.rar&&(rs.includes(s.rar)||s.bySet&&s.rar==='*')?s.rar:'';
  const top=(s.prices.fan||[]).map(i=>s.cards.find(c=>c.id===i)).filter(c=>c?.img);$('fan').innerHTML=top.map((c,i)=>`<span class="art" style="--i:${i-(top.length-1)/2}"></span>`).join('');[...$('fan').children].forEach((e,i)=>art(e,top[i]));
- build(s);order(s);paint(s);apply(s)};
+ build(s);window.SetBinder?.open(s);order(s);paint(s);apply(s)};
 const setSlots=(s,ch)=>{Object.assign(s.pend,ch);if(cur===s)paint(s);else repaint();flush(s)};
 const flush=async s=>{if(s.busy||!db||!Object.keys(s.pend).length)return;s.busy=true;await new Promise(r=>setTimeout(r,350));
  s.fly=s.pend;s.pend={};const ref=db.doc('owned/'+s.id);
@@ -160,7 +160,7 @@ const connect=async()=>{if(!window.claude?.use){dbState='none';repaint();return}
 window.Kit={// every double I ticked in a collection, for the trade binder
  doubles:()=>Object.values(D).flatMap(s=>s.cards.flatMap(c=>c.v.map(v=>({s,c,v,q:extra(s,v.k)})).filter(x=>x.q))).map(({s,c,v,q})=>({k:`set-${s.id}-${v.k}`,g:s.id==='cyberpunk'?'cyb':'pkm',n:c.n,no:c.no,r:s.bySet?c.r:s.name+', '+c.r,l:c.v.length>1?v.l:'',p:price(s,v.k),q,t:0,from:s.name,draw:e=>art(e,c),set:n=>setSlots(s,{['+'+v.k]:Math.max(0,n)})})),
  sets:()=>Promise.all(Object.keys(SETS).map(async id=>(await load(id)).ready)),
-$,esc,copy,money,toast,plural,art,db:()=>db,owner:()=>owner,state:()=>dbState,repaint:()=>repaint(),
+$,esc,copy,money,toast,plural,art,has,zoom:i=>zoom(i),db:()=>db,owner:()=>owner,state:()=>dbState,repaint:()=>repaint(),
  // puts a card in the first collection that still misses it, or adds a double when all of them have it
  home:async hs=>{const l=await Promise.all(hs.map(async([id,k])=>{const s=await load(id);await s.ready;return{s,k,id}}));const t=l.find(x=>!has(x.s,x.k)),x=t||l[0],n=extra(x.s,x.k);
   setSlots(x.s,t?{[x.k]:1}:{['+'+x.k]:n+1});return{name:SETS[x.id].name,id:x.id,dup:!t,undo:()=>setSlots(x.s,t?{[x.k]:0}:{['+'+x.k]:n})}},setName:id=>SETS[id].name};
