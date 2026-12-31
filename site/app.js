@@ -160,7 +160,7 @@ const connect=async()=>{if(!window.claude?.use){dbState='none';repaint();return}
   db.doc('prices/'+id).onSnapshot(async n=>{if(!n.exists)return;try{await s.ready}catch{return}s.live=true;s.prices={...s.prices,...n.data()};repaint()},()=>{})}};
 
 // ===== Navigation =====
-window.Kit={// every double I ticked in a collection, for the trade binder
+window.Kit={price,// every double I ticked in a collection, for the trade binder
  doubles:()=>Object.values(D).flatMap(s=>s.cards.flatMap(c=>c.v.map(v=>({s,c,v,q:extra(s,v.k)})).filter(x=>x.q))).map(({s,c,v,q})=>({k:`set-${s.id}-${v.k}`,g:s.id==='cyberpunk'?'cyb':'pkm',n:c.n,no:c.no,r:s.bySet?c.r:s.name+', '+c.r,l:c.v.length>1?v.l:'',p:price(s,v.k),q,t:0,from:s.name,draw:e=>art(e,c),set:n=>setSlots(s,{['+'+v.k]:Math.max(0,n)})})),
  sets:()=>Promise.all(Object.keys(SETS).map(async id=>(await load(id)).ready)),
 $,esc,copy,money,toast,plural,art,has,zoom:i=>zoom(i),db:()=>db,owner:()=>owner,state:()=>dbState,repaint:()=>repaint(),
