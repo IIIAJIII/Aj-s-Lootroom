@@ -266,3 +266,6 @@ button.pocket{cursor:pointer}.pocket .tface{position:absolute;inset:3px;transiti
 #wlists li{display:flex;flex-direction:column;background:#e9d5a8;color:#2b170b;border-radius:4px;box-shadow:0 0 0 2px #14110f,0 0 0 5px #8a6526,0 16px 26px #000a;overflow:hidden}
 .wpic{position:relative;background:#fff;height:270px;padding:18px;display:grid;place-items:center}.wpic img{max-width:100%;max-height:234px;object-fit:contain}
 .wtxt{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1;gap:10px}.wtxt h4{margin:0;font:700 21px/1.22 Literata,Georgia,serif}.wtxt p{margin:0;font-size:16px;line-height:1.5}.wtxt .wpr{margin-top:auto;padding-top:6px;font:800 38px/1 'Grenze Gotisch',serif;color:#8c140c}
+/* set pages: the card number as a big tab in the corner, so I can find a card at a glance */
+#secs .card{position:relative}#secs .cnum{position:absolute;z-index:1;top:0;left:0;background:#fff;color:#14110f;font:800 26px/1 var(--body);font-variant-numeric:tabular-nums;padding:7px 11px 8px;border-radius:var(--r) 0 12px 0;box-shadow:0 2px 8px #0008;pointer-events:none}
+@media(max-width:760px){#secs .cnum{font-size:23px;padding:6px 9px 7px}}
