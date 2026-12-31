@@ -145,12 +145,12 @@ const worlds=async()=>{const all=await Promise.all(Object.keys(SETS).map(load));
  const g=window.Singles?.panel($('w-singles'))||{v:0,n:0,dv:0,dn:0},ok=dbState==='ok';gv+=g.v;gn+=g.n;dv+=g.dv;dn+=g.dn;$('granddup').hidden=!ok||!dn;$('granddup').textContent=owner?`Not counted: ${plural(dn,'double')} worth ${money(dv,'EUR')}`:`Plus ${plural(dn,'double')}`;$('grand').textContent=!ok?'–':owner?money(gv,'EUR'):gn;$('grandn').textContent=ok&&owner?`Total value of the ${plural(gn,'card')} I own`:'Cards in my collection';
  $('hcn').textContent=ok?plural(gn,'card')+(owner?`, worth ${money(gv,'EUR')}`:''):'5 collections';
  if(!$('hci').children.length){const pick=[['pikachu',0],['destined-rivals',0],['houndoom',0]];$('hci').innerHTML=pick.map((_,i)=>`<span class="art" style="--i:${i-1}"></span>`).join('');pick.forEach(([id,n],i)=>{const s=all.find(x=>x.id===id);art($('hci').children[i],s.cards.find(c=>c.id===s.prices.fan[n]))})}};
-const repaint=()=>{window.Singles?.paint();window.Trade?.paint();window.Scores?.paint();window.Wishlist?.paint();if(['card-games','home'].includes(document.body.dataset.view))worlds();if(cur?.cards.length&&Object.keys(cur.el).length){paint(cur);apply(cur)}};
+const repaint=()=>{window.Singles?.paint();window.Trade?.paint();window.Scores?.paint();if(['card-games','home'].includes(document.body.dataset.view))worlds();if(cur?.cards.length&&Object.keys(cur.el).length){paint(cur);apply(cur)}};
 const connect=async()=>{if(!window.claude?.use){dbState='none';repaint();return}
  const late=setTimeout(()=>{if(dbState==='wait'){dbState='late';repaint()}},10000);
  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;
  if(!db){clearTimeout(late);dbState='none';repaint();return}
- owner=(await u?.isOwner?.())??false;const got=new Set();window.Trade?.connect();window.Scores?.connect();window.Wishlist?.connect();
+ owner=(await u?.isOwner?.())??false;const got=new Set();window.Trade?.connect();window.Scores?.connect();
  window.Singles?.connect(()=>{got.add('singles');if(got.size===Object.keys(SETS).length+1){clearTimeout(late);dbState='ok'}repaint()});
  for(const id of Object.keys(SETS)){const s=await load(id);
   db.doc('owned/'+id).onSnapshot(n=>{if(n.exists||!n.metadata.fromCache){s.exists=n.exists;s.have={...(n.data()?.have||{})};for(const [k,v] of Object.entries(n.data()?.dup||{}))s.have['+'+k]=v}if(!n.metadata.fromCache){got.add(id);if(got.size===Object.keys(SETS).length+1){clearTimeout(late);dbState='ok'}}repaint()},()=>{clearTimeout(late);if(dbState!=='ok')dbState='none';repaint()});
