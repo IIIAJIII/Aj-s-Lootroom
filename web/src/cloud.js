@@ -2,7 +2,7 @@
 // Prices are plain files that the update workflow refreshes, so visitors read them without touching the database.
 // Writing is refused by firestore.rules for everyone but the owner; hiding the buttons here is only for looks.
 import {initializeApp} from 'firebase/app';
-import {getFirestore,connectFirestoreEmulator,doc,collection,onSnapshot,setDoc,updateDoc,deleteDoc,getDoc,writeBatch} from 'firebase/firestore';
+import {getFirestore,connectFirestoreEmulator,doc,collection,onSnapshot,setDoc,deleteDoc,getDoc,writeBatch} from 'firebase/firestore';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'firebase/auth';
 const C=window.LOOTROOM||{},on=!!C.firebase?.projectId;let db,auth,ready=Promise.resolve(null);
 if(on){const a=initializeApp(C.firebase);db=getFirestore(a);auth=getAuth(a);
@@ -11,7 +11,8 @@ if(on){const a=initializeApp(C.firebase);db=getFirestore(a);auth=getAuth(a);
 const mine=u=>!!u&&u.uid===C.owner;
 const file=id=>({onSnapshot(ok){fetch(`data/live/${id}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>ok({exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}}))}});
 const snap=n=>({id:n.id,exists:n.exists(),data:()=>n.data(),metadata:n.metadata}),live={includeMetadataChanges:true};
-const api={doc:p=>{if(p.startsWith('prices/'))return file(p.slice(7));const r=doc(db,p);return{onSnapshot:(ok,no)=>onSnapshot(r,live,n=>ok(snap(n)),no),get:async()=>snap(await getDoc(r)),set:(v,o)=>setDoc(r,v,o||{}),update:v=>updateDoc(r,v),delete:()=>deleteDoc(r)}},
+// update() must merge deep, as in Claude’s database: Firestore’s own updateDoc replaces a whole map, so one tick would wipe all others
+const api={doc:p=>{if(p.startsWith('prices/'))return file(p.slice(7));const r=doc(db,p);return{onSnapshot:(ok,no)=>onSnapshot(r,live,n=>ok(snap(n)),no),get:async()=>snap(await getDoc(r)),set:(v,o)=>setDoc(r,v,o||{}),update:v=>setDoc(r,v,{merge:true}),delete:()=>deleteDoc(r)}},
  collection:p=>({onSnapshot:(ok,no)=>onSnapshot(collection(db,p),live,s=>ok({docs:s.docs.map(snap),metadata:s.metadata}),no)})};
 // trade card photos: small enough to live in the database, so no paid file storage is needed
 const got={};

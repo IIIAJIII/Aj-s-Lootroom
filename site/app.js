@@ -80,11 +80,11 @@ const paintDup=(s,root)=>root.querySelectorAll('.dup').forEach(d=>{const n=extra
 // with "Cards I have" only the versions I own set the price, with "Cards I need" only the missing ones
 const best=(s,c)=>{const o=$('sown').value,l=c.v.filter(v=>!o||(o==='dup'?extra(s,v.k)>0:has(s,v.k)===(o==='have'))).map(v=>price(s,v.k)).filter(p=>p!=null);return l.length?Math.max(...l):null};
 const flat=()=>['have','dup'].includes($('sown').value)&&['hi','lo'].includes($('ssort').value);
-const stats=s=>{let t=0,h=0,a=0,m=0;s.cards.forEach(c=>c.v.forEach(v=>{const p=price(s,v.k)||0,y=has(s,v.k);if(y)a+=p;if(c.out)return;t++;y?h++:m+=p}));
+const stats=s=>{let t=0,h=0,a=0,m=0,full=0;s.cards.forEach(c=>c.v.forEach(v=>{const p=price(s,v.k)||0,y=has(s,v.k);if(y)a+=p;if(c.out)return;t++;full+=p;y?h++:m+=p}));
  const known=dbState==='ok',part=f=>{const ks=s.cards.filter(f).flatMap(c=>c.v),g=ks.filter(v=>has(s,v.k)).length;return known?`${g} of ${ks.length}`:`${ks.length}`};(s.secs||[]).forEach(x=>{const e=s.grid?.[x.k]?.querySelector('h2 span');if(e)e.textContent=part(c=>(c.sec||'')===x.k)});
  const ex=s.cards.some(c=>c.out);$('sextra').hidden=!ex;$('shavel').textContent=ex?'Value I own, promos included':'Value in my binder';if(ex)$('sextra').textContent=`Promos, counted separately: ${part(c=>c.out)}`;$('sgot').textContent=known?h:'–';$('stot').textContent=`of ${t}`;$('sbar').style.width=known&&t?h/t*100+'%':0;$('sbar').parentNode.setAttribute('aria-valuenow',known&&t?Math.round(h/t*100):0);
- const du=dupes(s);$('sdupw').hidden=!known||!du.n;$('sdupl').textContent=`${plural(du.n,'double')}, kept apart`;$('sdup').textContent=money(du.v,s.prices.cur);
- $('shave').textContent=known?money(a,s.prices.cur):'–';$('sneed').textContent=money(known?m:a+m,s.prices.cur)};
+ const du=dupes(s);$('sdupw').hidden=!known||!du.n;$('sdupl').textContent=owner?`${plural(du.n,'double')}, kept apart`:'Doubles';$('sdup').textContent=owner?money(du.v,s.prices.cur):du.n;
+ $('shave').textContent=known?money(a,s.prices.cur):'–';$('shavew').hidden=!owner;$('sneedl').textContent=owner&&known?'Still to buy':'Price of the full set';$('sneed').textContent=money(owner&&known?m:full,s.prices.cur)};
 // TCGplayer files promos under several series names
 const PROMO=/promo|league|exclusive|miscellaneous/i;
 const apply=s=>{const q=$('sq').value.trim().toLowerCase(),qn=q.replace(/[\s-]/g,'').replace(/^5(?=m\d)/,'s'),o=$('sown').value,r=$('srar').value;let n=0;const vis={};
@@ -134,22 +134,23 @@ $('ztilt').addEventListener('pointermove',e=>{if(matchMedia('(prefers-reduced-mo
 $('ztilt').addEventListener('pointerleave',()=>{$('zimg').style.setProperty('--ry','0deg');$('zimg').style.setProperty('--rx','0deg')});
 
 // ===== Storage =====
+// My total values are for my eyes only (Arne, 31 Dec 2026): visitors see card counts and prices per card. The trade binder total stays public.
 // landing page: one themed panel per set, so a new card game only needs an entry in SETS
 const worlds=async()=>{const all=await Promise.all(Object.keys(SETS).map(load));try{await Promise.all(all.map(s=>s.ready))}catch{return}
  const el=s=>document.querySelector(`.world[data-set=${s.id}]`);
  if(!el(all[0])){['set','mon'].forEach(w=>$('w-'+w).innerHTML=all.filter(s=>s.w===w).map(s=>`<a class="world" href="#${s.id}" data-set="${s.id}"><div><small>${esc(s.game)}</small><h2>${esc(s.name)}</h2><p class="wn"></p><p class="wown" hidden></p><p class="wdup" hidden></p><div class="prog"><i></i></div><p class="wv"></p></div><div class="wfan" aria-hidden="true">${s.prices.fan.slice(0,3).map((_,i)=>`<span class="art" style="--i:${i-1}"></span>`).join('')}</div></a>`).join(''));
   all.forEach(s=>[...el(s).querySelectorAll('.art')].forEach((e,i)=>art(e,s.cards.find(c=>c.id===s.prices.fan[[1,0,2][i]]))))}
  let gv=0,gn=0,dv=0,dn=0;all.forEach(s=>{const e=el(s),ks=s.cards.filter(c=>!c.out).flatMap(c=>c.v.map(v=>v.k)),h=ks.filter(k=>has(s,k)),sum=l=>l.reduce((a,k)=>a+(price(s,k)||0),0),ok=dbState==='ok',mine=s.cards.flatMap(c=>c.v).filter(v=>has(s,v.k)).map(v=>v.k),val=sum(mine);gv+=val;gn+=mine.length;
-  e.querySelector('.wn').textContent=ok?`${h.length} of ${ks.length}`:`${ks.length} cards`;const w=e.querySelector('.wown');const du=dupes(s),x=e.querySelector('.wdup');dv+=du.v;dn+=du.n;x.hidden=!ok||!du.n;x.textContent=`${plural(du.n,'double')}: ${money(du.v,'EUR')}`;w.hidden=!ok;w.textContent=`${money(val,'EUR')} owned`;e.querySelector('i').style.width=ok?h.length/ks.length*100+'%':0;e.querySelector('.wv').textContent=ok?`${money(sum(ks)-sum(h),s.prices.cur)} still to buy`:`Full set: ${money(sum(ks),s.prices.cur)}`});
- const g=window.Singles?.panel($('w-singles'))||{v:0,n:0,dv:0,dn:0},ok=dbState==='ok';gv+=g.v;gn+=g.n;dv+=g.dv;dn+=g.dn;$('granddup').hidden=!ok||!dn;$('granddup').textContent=`Not counted: ${plural(dn,'double')} worth ${money(dv,'EUR')}`;$('grand').textContent=ok?money(gv,'EUR'):'–';$('grandn').textContent=ok?`Total value of the ${plural(gn,'card')} I own`:'Total value of the cards I own';
- $('hcn').textContent=ok?`${plural(gn,'card')}, worth ${money(gv,'EUR')}`:'5 collections';
+  e.querySelector('.wn').textContent=ok?`${h.length} of ${ks.length}`:`${ks.length} cards`;const w=e.querySelector('.wown');const du=dupes(s),x=e.querySelector('.wdup');dv+=du.v;dn+=du.n;x.hidden=!ok||!du.n;x.textContent=plural(du.n,'double')+(owner?`: ${money(du.v,'EUR')}`:'');w.hidden=!ok||!owner;w.textContent=`${money(val,'EUR')} owned`;e.querySelector('i').style.width=ok?h.length/ks.length*100+'%':0;e.querySelector('.wv').textContent=ok&&owner?`${money(sum(ks)-sum(h),s.prices.cur)} still to buy`:`Full set: ${money(sum(ks),s.prices.cur)}`});
+ const g=window.Singles?.panel($('w-singles'))||{v:0,n:0,dv:0,dn:0},ok=dbState==='ok';gv+=g.v;gn+=g.n;dv+=g.dv;dn+=g.dn;$('granddup').hidden=!ok||!dn;$('granddup').textContent=owner?`Not counted: ${plural(dn,'double')} worth ${money(dv,'EUR')}`:`Plus ${plural(dn,'double')}`;$('grand').textContent=!ok?'–':owner?money(gv,'EUR'):gn;$('grandn').textContent=ok&&owner?`Total value of the ${plural(gn,'card')} I own`:'Cards in my collection';
+ $('hcn').textContent=ok?plural(gn,'card')+(owner?`, worth ${money(gv,'EUR')}`:''):'5 collections';
  if(!$('hci').children.length){const pick=[['pikachu',0],['destined-rivals',0],['houndoom',0]];$('hci').innerHTML=pick.map((_,i)=>`<span class="art" style="--i:${i-1}"></span>`).join('');pick.forEach(([id,n],i)=>{const s=all.find(x=>x.id===id);art($('hci').children[i],s.cards.find(c=>c.id===s.prices.fan[n]))})}};
-const repaint=()=>{window.Singles?.paint();window.Trade?.paint();window.Scores?.paint();if(['card-games','home'].includes(document.body.dataset.view))worlds();if(cur?.cards.length&&Object.keys(cur.el).length){paint(cur);apply(cur)}};
+const repaint=()=>{window.Singles?.paint();window.Trade?.paint();window.Scores?.paint();window.Wishlist?.paint();if(['card-games','home'].includes(document.body.dataset.view))worlds();if(cur?.cards.length&&Object.keys(cur.el).length){paint(cur);apply(cur)}};
 const connect=async()=>{if(!window.claude?.use){dbState='none';repaint();return}
  const late=setTimeout(()=>{if(dbState==='wait'){dbState='late';repaint()}},10000);
  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);db=d;
  if(!db){clearTimeout(late);dbState='none';repaint();return}
- owner=(await u?.isOwner?.())??false;const got=new Set();window.Trade?.connect();window.Scores?.connect();
+ owner=(await u?.isOwner?.())??false;const got=new Set();window.Trade?.connect();window.Scores?.connect();window.Wishlist?.connect();
  window.Singles?.connect(()=>{got.add('singles');if(got.size===Object.keys(SETS).length+1){clearTimeout(late);dbState='ok'}repaint()});
  for(const id of Object.keys(SETS)){const s=await load(id);
   db.doc('owned/'+id).onSnapshot(n=>{if(n.exists||!n.metadata.fromCache){s.exists=n.exists;s.have={...(n.data()?.have||{})};for(const [k,v] of Object.entries(n.data()?.dup||{}))s.have['+'+k]=v}if(!n.metadata.fromCache){got.add(id);if(got.size===Object.keys(SETS).length+1){clearTimeout(late);dbState='ok'}}repaint()},()=>{clearTimeout(late);if(dbState!=='ok')dbState='none';repaint()});
