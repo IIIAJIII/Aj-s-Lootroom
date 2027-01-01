@@ -35,7 +35,7 @@ const drawBag=()=>{document.querySelectorAll('.add').forEach(b=>{const on=bag.ha
  const l=GAMES.filter(g=>bag.has(g.id));$('bag').hidden=!l.length||document.body.dataset.view!=='board-games';$('bagn').textContent=plural(l.length,'game')+' in the bag';$('bagl').textContent=l.map(g=>g.n).join(', ');
  if(picked)$('rbag').textContent=bag.has(picked)?'In the bag':'Bring it'};
 const toggleBag=id=>{bag.has(id)?bag.delete(id):bag.add(id);store.set('aj-tas',[...bag]);drawBag()};
-const openRules=g=>{$('gborrow').dataset.borrow=g.id;$('gimg').src=g.img;$('gname').textContent=g.n;$('gfacts').textContent=facts(g).join(' · ');$('gabout').textContent=g.d;$('gnote').textContent=g.note;$('ged').textContent=`${g.s}. ${g.ed}`;$('ggoal').textContent=g.goal;$('gsteps').innerHTML=g.r.map(r=>`<li>${esc(r)}</li>`).join('');$('gbook').hidden=!g.rb;if(g.rb){$('gbook').href=g.rb.u;$('gbook').textContent=g.rb.l}$('rules').showModal();$('rules').scrollTop=0};
+const openRules=g=>{$('gborrow').hidden=!!g.want;$('gborrow').dataset.borrow=g.id;$('gimg').src=g.img;$('gname').textContent=g.n;$('gfacts').textContent=facts(g).join(' · ');$('gabout').textContent=g.d;$('gnote').textContent=g.note;$('ged').textContent=`${g.s}. ${g.ed}`;$('ggoal').textContent=g.goal;$('gsteps').innerHTML=g.r.map(r=>`<li>${esc(r)}</li>`).join('');$('gbook').hidden=!g.rb;if(g.rb){$('gbook').href=g.rb.u;$('gbook').textContent=g.rb.l}$('rules').showModal();$('rules').scrollTop=0};
 $('gclose').addEventListener('click',()=>$('rules').close());$('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').close()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.add)toggleBag(b.dataset.add);if(b?.dataset.rules)openRules(GAMES.find(g=>g.id===b.dataset.rules))});
 let toastT;const toast=(m,undo)=>{$('toast').firstElementChild.textContent=m;$('undo').hidden=!undo;$('undo').onclick=()=>{$('toast').hidden=true;undo&&undo()};$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,undo?7000:3500)};
@@ -160,7 +160,7 @@ const connect=async()=>{if(!window.claude?.use){dbState='none';repaint();return}
   db.doc('prices/'+id).onSnapshot(async n=>{if(!n.exists)return;try{await s.ready}catch{return}s.live=true;s.prices={...s.prices,...n.data()};repaint()},()=>{})}};
 
 // ===== Navigation =====
-window.Kit={price,// every double I ticked in a collection, for the trade binder
+window.Kit={openRules,players,price,// every double I ticked in a collection, for the trade binder
  doubles:()=>Object.values(D).flatMap(s=>s.cards.flatMap(c=>c.v.map(v=>({s,c,v,q:extra(s,v.k)})).filter(x=>x.q))).map(({s,c,v,q})=>({k:`set-${s.id}-${v.k}`,g:s.id==='cyberpunk'?'cyb':'pkm',n:c.n,no:c.no,r:s.bySet?c.r:s.name+', '+c.r,l:c.v.length>1?v.l:'',p:price(s,v.k),q,t:0,from:s.name,draw:e=>art(e,c),set:n=>setSlots(s,{['+'+v.k]:Math.max(0,n)})})),
  sets:()=>Promise.all(Object.keys(SETS).map(async id=>(await load(id)).ready)),
 $,esc,copy,money,toast,plural,art,has,zoom:i=>zoom(i),db:()=>db,owner:()=>owner,state:()=>dbState,repaint:()=>repaint(),
