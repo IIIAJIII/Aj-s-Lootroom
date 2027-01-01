@@ -1,7 +1,7 @@
 // Video games page: my favourite, the games I played most, and every game with its hours. The numbers live in steamdata.js.
 {
 const $=i=>document.getElementById(i),{esc}=window.Kit,COLS=10,ROWS=Math.ceil(STEAM.length/COLS),FAV='1091500',TOP=5;
-const ALL=STEAM.filter(g=>!g.app),PLAYED=ALL.filter(g=>g.h),by=id=>STEAM.find(g=>g.id===id),num=n=>n<10?n.toLocaleString('en-GB',{maximumFractionDigits:1}):Math.floor(n).toLocaleString('en-GB');
+const ALL=STEAM.filter(g=>!g.app),PLAYED=ALL.filter(g=>g.h).sort((a,b)=>b.h-a.h),by=id=>STEAM.find(g=>g.id===id),num=n=>n<10?n.toLocaleString('en-GB',{maximumFractionDigits:1}):Math.floor(n).toLocaleString('en-GB');
 const spr=g=>{const i=STEAM.indexOf(g);return`background-image:url(img/vg-covers.webp);background-size:${COLS*100}% ${ROWS*100}%;background-position:${i%COLS/(COLS-1)*100}% ${Math.floor(i/COLS)/(ROWS-1)*100}%`};
 const hrs=g=>g.h?`${num(g.h)}${g.min?'+':''} h`:STEAM_INFO.live?'not played':'not shown',max=PLAYED[0].h;
 // my own words, from my Steam reviews
