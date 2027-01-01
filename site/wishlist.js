@@ -1,10 +1,14 @@
-// Gift ideas on the Warhammer page. Only shows the list: no ticks, shop links or totals (Arne’s choice, 31 Dec 2026).
+// Wishlist on the Board games page: games I don’t own yet, waiting on their own plank under the shelf (1 Jan 2027).
+// Bought one? Take it out here and add it to games.js.
 {
-const WISH=[{name:'Warhammer – Miniature Painting',goal:'I want to start painting Warhammer 40K miniatures. Looking for a present? Any of these gets me closer to my first Space Marine.',items:[
- {n:'Citadel Colour Painting Handle MK2',p:18.95,img:'w-painting-handle',d:'A small gift I’d use every time I paint. It holds a miniature steady while I turn it, so my fingers stay off the wet paint.'},
- {n:'Space Marines: Intercessors + Paints Set (60-11)',p:35,img:'w-intercessors-paints',d:'The big one: my first Space Marines, with six paints and a starter brush in one box. They click together without glue, so I can start the same day.'},
- {n:'Vallejo Surface Primer Grey 17 ml (70.601)',p:3.9,img:'w-primer-grey',d:'A little extra to go with another gift. This grey base coat helps the paint stick, whatever colours I pick for my army.'}]}];
-const {$,esc,money}=window.Kit;
-$('wlists').innerHTML=WISH.map(c=>`<h3>${esc(c.name)}</h3><p class="wgoal">${esc(c.goal)}</p><ul>${c.items.map(i=>`<li><div class="wpic"><img src="img/${i.img}.webp" alt="${esc(i.n)}" loading="lazy"></div><div class="wtxt"><h4>${esc(i.n)}</h4><p>${esc(i.d)}</p><p class="wpr">${money(i.p,'EUR')}</p></div></li>`).join('')}</ul>`).join('');
-$('wgo').addEventListener('click',()=>$('wish').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+const WANT=[
+ {n:'Secret Hitler',f:['5–10 players','30–60 min'],img:'secret-hitler'},
+ {n:'Scythe',f:['1–5 players','115 min'],img:'scythe'},
+ {n:'Risk',f:['2–5 players'],img:'risk'},
+ {n:'Thunder Road: Vendetta',f:['2–4 players','45–60 min'],img:'thunder-road'},
+ {n:'Dune: War for Arrakis',f:['1–4 players','120 min'],img:'dune-arrakis'},
+ {n:'Clank! In! Space!',f:['2–4 players','45–60 min'],img:'clank-space'},
+ {n:'Happy Salmon',f:['3–8 players','90 seconds'],img:'happy-salmon'}];
+const {$,esc}=window.Kit;
+$('bwlist').innerHTML=WANT.map(g=>`<li><div class="bwbox"><img src="img/bw-${g.img}.webp" alt="Box of ${esc(g.n)}" loading="lazy"></div><h3>${esc(g.n)}</h3><p>${g.f.map(esc).join('<br>')}</p></li>`).join('');
 }
