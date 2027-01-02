@@ -1,6 +1,6 @@
 // Made by web/steam_live.py from my Steam account. h = hours, app = software or test version, at = day it joined my library. Order = order on img/vg-covers.webp, never reorder.
 const STEAM=[{"id":"594650","n":"Hunt: Showdown 1896","h":1824.4,"y":"2019"},
-{"id":"365670","n":"Blender","h":1473.0,"y":"2015","app":1},
+{"id":"365670","n":"Blender","h":1473.2,"y":"2015","app":1},
 {"id":"730","n":"Counter-Strike 2","h":1402.5,"y":"2012"},
 {"id":"359550","n":"Rainbow Six Siege","h":872.1,"y":"2015"},
 {"id":"252490","n":"Rust","h":798.2,"y":"2018"},
@@ -29,7 +29,7 @@ const STEAM=[{"id":"594650","n":"Hunt: Showdown 1896","h":1824.4,"y":"2019"},
 {"id":"72850","n":"The Elder Scrolls V: Skyrim","h":39.4,"y":"2011"},
 {"id":"440","n":"Team Fortress 2","h":38.2,"y":"2007"},
 {"id":"550","n":"Left 4 Dead 2","h":37.1,"y":"2009"},
-{"id":"2215430","n":"Ghost of Tsushima","h":35.4,"y":"2024","at":"2026-12-18"},
+{"id":"2215430","n":"Ghost of Tsushima","h":37.3,"y":"2024","at":"2026-12-18"},
 {"id":"222880","n":"Insurgency","h":32.9,"y":"2014"},
 {"id":"553850","n":"HELLDIVERS 2","h":82.1,"y":"2024"},
 {"id":"3008130","n":"Dying Light: The Beast","h":30.0,"y":"2025"},
@@ -283,4 +283,4 @@ const STEAM=[{"id":"594650","n":"Hunt: Showdown 1896","h":1824.4,"y":"2019"},
 {"id":"2909110","n":"Nuclear Nightmare","h":0.0,"y":"2024"},
 {"id":"3240220","n":"Grand Theft Auto V Enhanced","h":0.0,"y":"2025"},
 {"id":"3595230","n":"Call of Duty: Modern Warfare II","h":0.0,"y":"2022"}];
-const STEAM_INFO={"owned": 285, "date": "1 January 2027", "live": true};
+const STEAM_INFO={"owned": 285, "date": "2 January 2027", "live": true};
